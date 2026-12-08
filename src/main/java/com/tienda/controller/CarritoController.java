@@ -4,9 +4,12 @@ import com.tienda.model.Item;
 import com.tienda.model.Factura;
 import com.tienda.model.Usuario;
 import com.tienda.service.CarritoService;
+import com.tienda.service.ConstanteService;
 import com.tienda.service.FacturaService;
 import com.tienda.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,11 +25,13 @@ public class CarritoController {
     private final CarritoService carritoService;
     private final UsuarioService usuarioService;
     private final FacturaService facturaService;
+    private final ConstanteService constanteService;
 
-    public CarritoController(CarritoService carritoService, UsuarioService usuarioService, FacturaService facturaService) {
+    public CarritoController(CarritoService carritoService, UsuarioService usuarioService, FacturaService facturaService, ConstanteService constanteService) {
         this.carritoService = carritoService;
         this.usuarioService = usuarioService;
         this.facturaService = facturaService;
+        this.constanteService = constanteService;
     }
 
     // --- 1. MOSTRAR EL CARRITO ---
@@ -35,7 +40,9 @@ public class CarritoController {
         List<Item> carrito = carritoService.obtenerCarrito(session);
 
         model.addAttribute("carritoItems", carrito);
-        model.addAttribute("totalCarrito", carritoService.calcularTotal(carrito));
+        BigDecimal montoColones = carritoService.calcularTotal(carrito);
+        model.addAttribute("totalCarrito", montoColones);
+        model.addAttribute("totalCarritoDolares", montoDolares(montoColones));
 
         return "/carrito/listado";
     }
@@ -59,7 +66,9 @@ public class CarritoController {
             carritoService.guardarCarrito(session, carrito);
 
             // 4. Recalcular y actualizar el Model con los datos necesarios
-            model.addAttribute("carritoTotal", carritoService.calcularTotal(carrito));
+            BigDecimal montoColones = carritoService.calcularTotal(carrito);
+            model.addAttribute("carritoTotal", montoColones);
+            model.addAttribute("carritoTotalDolares", montoDolares(montoColones));
             model.addAttribute("listaItems", carrito);
 
             // 5. Retornar el fragmento HTML
@@ -182,5 +191,12 @@ public class CarritoController {
         
         model.addAttribute("factura", factura);
         return "/carrito/verFactura"; // Nombre del archivo Thymeleaf
+    }
+
+    private BigDecimal montoDolares(BigDecimal montoColones) {
+        var tipoCambio = constanteService.findByAtributo("dolar")
+                .map(c -> new BigDecimal(c.getValor()))
+                .orElse(BigDecimal.ONE);
+        return montoColones.divide(tipoCambio, 2, RoundingMode.HALF_UP);
     }
 }

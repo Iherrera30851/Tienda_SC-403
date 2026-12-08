@@ -6,6 +6,7 @@
             class="btn btn-primary">
             <i class="fas fa-cart-plus"></i>
             [[#{carrito.verCarrito}]] [[${#numbers.formatCurrency(carritoTotal)}]]
+            <small>($[[${#numbers.formatDecimal(carritoTotalDolares, 1, 'COMMA', 2, 'POINT')}]])</small>
         </button>
     </form>
 </div>     
@@ -68,6 +69,7 @@
                     <h4 class="fs-4">
                         [[${#numbers.formatCurrency(totalCarrito)}]]
                     </h4>
+                    <p class="mb-0">[[#{carrito.totalDolares}]]: $[[${#numbers.formatDecimal(totalCarritoDolares, 1, 'COMMA', 2, 'POINT')}]]</p>
                 </div>
             </div>
             <div class="card text-center bg-success text-white mb-3">
