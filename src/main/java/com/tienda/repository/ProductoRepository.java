@@ -21,4 +21,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     @Query(nativeQuery = true,
             value = "SELECT * FROM producto p WHERE p.precio BETWEEN :precioInf AND :precioSup ORDER BY p.precio ASC")
     public List<Producto> consultaSQL(BigDecimal precioInf, BigDecimal precioSup);
+
+    @Query(value = "SELECT p FROM Producto p WHERE p.existencias BETWEEN :existenciasInf AND :existenciasSup ORDER BY p.existencias ASC")
+    public List<Producto> consultaExistencias(Integer existenciasInf, Integer existenciasSup);
 }
