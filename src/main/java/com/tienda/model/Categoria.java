@@ -3,6 +3,7 @@ package com.tienda.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
+import java.util.List;
 import lombok.*;
 
 @Getter
@@ -29,4 +30,7 @@ public class Categoria implements Serializable {
 
     @Column(nullable = false)
     private boolean activo = true;
+
+    @OneToMany(mappedBy = "categoria")
+    private List<Producto> productos;
 }
